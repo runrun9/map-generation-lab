@@ -5,4 +5,4 @@ $p=Start-Process -FilePath "$editor\Unity.exe" -WindowStyle Hidden -ArgumentList
 Get-Content unity-build.log -Tail 25
 if($p.ExitCode -ne 0){ throw "Unity failed: $($p.ExitCode)" }
 $html=Get-Content site/unity/index.html -Raw
-$html.Replace('</head>','<style>canvas{outline:none;display:block;width:100vw!important;height:100vh!important}</style></head>') | Set-Content -Encoding utf8 site/unity/index.html
+$html.Replace('</head>','<link rel="icon" href="data:,"><style>canvas{outline:none;display:block;width:100vw!important;height:100vh!important}</style></head>') | Set-Content -Encoding utf8 site/unity/index.html

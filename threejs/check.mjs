@@ -19,7 +19,7 @@ try {
     let ready=false
     page.on('console',m=>{
       if(m.text().includes('Lab ready')) ready=true
-      if(m.type()==='error'){errors.push(m.text().slice(0,300)); console.error(errors.at(-1))}
+      if(m.type()==='error'){errors.push(m.text().slice(0,300)); console.error(m.location().url, errors.at(-1))}
     })
     await page.goto(base+engine+'/')
     const canvas = page.locator('canvas').first()
