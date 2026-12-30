@@ -1,0 +1,1 @@
+{"name":"map-lab","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build --base=./ --outDir ../site/threejs --emptyOutDir"},"dependencies":{"@types/three":"0.188.0","playwright-core":"1.66.1","three":"0.188.0","typescript":"7.1.2","vite":"8.4.6"}}
