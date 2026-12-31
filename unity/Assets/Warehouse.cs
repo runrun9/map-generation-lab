@@ -7,6 +7,9 @@ public class Warehouse : MonoBehaviour
     public Shader shader;
 #if UNITY_WEBGL && !UNITY_EDITOR
     [System.Runtime.InteropServices.DllImport("__Internal")]
+    private static extern int WarehouseLocked();
+    float lockDeadline;
+    [System.Runtime.InteropServices.DllImport("__Internal")]
     private static extern void WarehouseHUD(float x,float height,float depth,float speed,float passed,float seconds,float view,float locked,float relativeYaw,float relativePitch,float collisions);
 #endif
     static Vector3 V(float x,float y,float z) => new Vector3(x,y,z);
@@ -251,7 +254,7 @@ public class Warehouse : MonoBehaviour
                     if((value&(16>>j))==0) continue;
                     int end=j;while(end<4&&(value&(16>>(end+1)))!=0)end++;
                     Vector3 p=centre+V((i-(message.Length-1)*.5f)*6+(j+end)*.5f-2,3-row,0)*unit;
-                    Face(P(p),frame*X*(end-j+1.013f)*unit,-Y*(unit*1.013f),col,kind);
+                    Face(P(p),frame*X*(end-j+1.013f)*unit,-(frame*Y)*(unit*1.013f),col,kind);
                     j=end;
                 }
             }
@@ -303,7 +306,11 @@ public class Warehouse : MonoBehaviour
             }
         }
         for(int x=-14;x<=14;x+=7){
-            for(float z=2;z<49;z+=2.45f)Line(x,z,.09f,1.24f,ivory);
+            for(float z=2;z<49;z+=2.45f){
+                if((x==-7&&Abs(z-13.8f)<1.4f)||(x==7&&Abs(z-33.16f)<1.4f)
+                   ||(x==0&&Abs(z-28.2f)<1.4f))continue;
+                Line(x,z,.09f,1.24f,ivory);
+            }
         }
         foreach(float x in new float[]{-12.05f,-8.72f,-4.03f,-.8f,2.48f,5.58f,9.88f,13.18f})
             Line(x,23.7f,.115f,27.4f,gold);
@@ -438,6 +445,15 @@ public class Warehouse : MonoBehaviour
             for(int s=-1;s<=1;s+=2){
                 Face(P(V(x+s*(w*.5f+.003f),y+h*.4f,z-d*.13f)),frame*Z*(-s*d*.25f),Y*.138f,ivory,paper);
                 Face(P(V(x+s*(w*.5f+.007f),y+h*.4f,z-d*.13f)),frame*Z*(-s*d*.17f),Y*.067f,navy);
+                // Printed orientation symbols on the cardboard.
+                var mark=V(x-w*.31f*s,y+h*.39f,z+s*(d*.5f+.003f));
+                Face(P(mark-Y*.075f),frame*X*s*.162f,Y*.017f,0x4d3624,paper);
+                for(int t=-1;t<=1;t+=2){
+                    var arrow=mark+X*t*.04f;
+                    Face(P(arrow),frame*X*s*.019f,Y*.103f,0x4d3624,paper);
+                    for(int v=-1;v<=1;v+=2)
+                        Face(P(arrow+V(v*.014f,.042f,0)),frame*V(.019f,.019f*v,0)*s,frame*V(-v*.044f,.044f,0),0x4d3624,paper);
+                }
             }
         }
     }
@@ -469,8 +485,9 @@ public class Warehouse : MonoBehaviour
                 B(a,.098f,z,.32f,.19f,.31f,navy);
                 B(a,.51f,z,.229f,.88f,.238f,gold,false,stripe);
                 B(a+s*.067f,3.97f,z,.018f,6.1f,.042f,0x0b3757,false);
-                for(int k=0;k<4;k++)
+                for(int k=0;k<3;k++)
                     B(a,1.09f+2.16f*k,z,.169f,.13f,.167f,steel,false);
+                B(a,7.053f,z,.166f,.068f,.161f,navy,false);
             }
             for(int k=0;k<6;k++){
                 int s=k%2==0?1:-1;
@@ -487,7 +504,12 @@ public class Warehouse : MonoBehaviour
                     B(a+s*.089f,y,z+.45f,.009f,.079f,.217f,black,false);
                 }
                 bool open=(j+2*k+id[1])%5==0 || (k==1 && (j==2||j==bays-2));
-                if(k==3||open)continue;
+                if(k==3){
+                    for(int m=1;m<7;m++)
+                        B(x,y+.064f,z+span*m/7,1.99f,.027f,.067f,steel,false);
+                    continue;
+                }
+                if(open)continue;
                 for(int a=0;a<2;a++){
                     if(rand.NextDouble()<.13 && j>0)continue;
                     Load(x,y+.056f,z+span*(.27f+.46f*a),j==0||j==bays-1);
@@ -497,7 +519,18 @@ public class Warehouse : MonoBehaviour
         for(int s=-1;s<=1;s+=2){
             float z=s<0?start:end;
             Placard(id,V(x,5.29f,z+s*.16f),s<0?0:180,2.05f,1.28f,navy,white);
-            B(x,6.08f,z+s*.27f,1.54f,.064f,.134f,0x9fd5ff,false,lit);
+            for(int t=-1;t<=1;t+=2){
+                B(x+t*.63f,5.95f,z+s*.197f,.058f,.215f,.19f,steel,false);
+                B(x+t*.71f,2.46f,z+s*.152f,.064f,.35f,.242f,navy,false);
+            }
+            B(x,6.075f,z+s*.248f,1.72f,.126f,.168f,navy,false);
+            B(x,2.333f,z+s*.198f,1.73f,.166f,.231f,navy);
+            B(x,2.292f,z+s*.321f,1.52f,.065f,.103f,0xffbc65,false,lit);
+            Glow(V(x,2.256f,z+s*.443f),0xe87e28,1.18f);
+            B(x+.921f,4.107f,z+s*.141f,.22f,.42f,.171f,navy,false);
+            B(x+.921f,4.194f,z+s*.243f,.131f,.127f,.066f,0xff3525,false,lit);
+            Glow(V(x+.921f,4.194f,z+s*.335f),0xff250e,.49f);
+            B(x,6.08f,z+s*.337f,1.54f,.064f,.034f,0x9fd5ff,false,lit);
             Glow(V(x,6.08f,z+s*.46f),0x456a92,.73f);
             B(x,.47f,z+s*.21f,2.24f,.79f,.12f,gold,true,stripe);
             for(int t=-1;t<=1;t+=2)Bollard(x+.92f*t,z+s*.48f);
@@ -521,9 +554,9 @@ public class Warehouse : MonoBehaviour
             B(s*.768f,.526f,-.456f,.088f,.1f,.64f,gray);
             B(s*.606f,1.64f,.63f,.096f,1.6f,.121f,black);
             Beam(V(s*.609f,1.11f,-.9f),V(s*.609f,2.42f,-.71f),.089f,.101f,black);
-            B(s*.602f,2.31f,-.797f,.222f,.18f,.189f,steel);
-            B(s*.602f,2.31f,-.899f,.164f,.125f,.025f,warm,false,lit);
-            Glow(P(V(s*.6f,2.31f,-1.05f)),0xffa74d,.53f);
+            B(s*.661f,2.31f,-.797f,.313f,.204f,.189f,steel);
+            B(s*.672f,2.31f,-.899f,.231f,.144f,.025f,warm,false,lit);
+            Glow(P(V(s*.716f,2.31f,-1.05f)),0xffa74d,.692f);
             for(int axle=-1;axle<=1;axle+=2){
                 float at=axle<0?-.955f:.908f;
                 float r=axle<0?.414f:.335f;
@@ -709,14 +742,14 @@ public class Warehouse : MonoBehaviour
             B(x,7.794f,z,3.2f,.065f,.19f,0xc0d7e8,false,lit);
             for(int s=-1;s<=1;s+=2){
                 Set(V(x,7.063f,z),s==1?0:180);
-                Text(nameplate,V(.571f,0,-.071f),.948f,ivory);
-                Text("ZONE",V(-.765f,.18f,-.071f),.322f,gold);
-                B(-.765f,-.218f,-.074f,1.068f,.109f,.012f,gold,false,lit);
+                Text(nameplate,V(.664f,0,-.071f),.872f,ivory);
+                Text("ZONE",V(-.818f,.18f,-.071f),.296f,gold);
+                B(-.818f,-.218f,-.074f,.958f,.096f,.012f,gold,false,lit);
                 ResetFrame();
             }
             frame=Quaternion.Euler(0,lane==2?180:0,0)*Quaternion.Euler(90,0,0);
-            origin=V(x,.011f,lane==2?36.38f:lane==0?13.8f:28.2f);
-            Text(nameplate,Vector3.zero,1.29f,0xd2c6a0,paint);
+            origin=V(lane==2?7.88f:x,.011f,lane==2?33.16f:lane==0?13.8f:28.2f);
+            Text(nameplate,Vector3.zero,1.19f,0xf6d183,paint);
             ResetFrame();
         }
         // Cargo receiving and outbound staging lanes.
@@ -769,7 +802,7 @@ public class Warehouse : MonoBehaviour
                 // The inner tangent of each light segment lies exactly 1 m from the axis.
                 Box(p+n*1.051f,V(.0706f,.102f,.092f),white,false,ring,q,i);
                 Box(p+n*1.121f,V(.075f,.051f,.12f),navy,false,0,q);
-                if(j%12==0){
+                if(j%12==0&&!(i==5&&j==segments/2)){
                     Box(p+n*1.155f,V(.166f,.095f,.138f),steel,false,0,q);
                     Box(p+n*1.222f,V(.089f,.059f,.08f),white,false,ring,q,i);
                 }
@@ -799,7 +832,7 @@ public class Warehouse : MonoBehaviour
         Rack(-2.4f,17.67f,4,"A2");
         Rack(4.03f,10.68f,6,"B1");
         Rack(11.5f,10.68f,5,"B2");
-        Forklift(.94f,16.47f,24,0xff9c13);
+        Forklift(1.36f,16.61f,-17,0xff9c13);
         Forklift(-7.33f,36.84f,-79,0xde3924);
         Forklift(10.86f,4.19f,118,0xeca60f);
         Conveyor();Loft();Office();Details();Gates();
@@ -864,10 +897,25 @@ public class Warehouse : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.R)||Input.GetKeyDown(KeyCode.Alpha1))ResetView(1);
         else if(Input.GetKeyDown(KeyCode.Alpha2))ResetView(2);
         else if(Input.GetKeyDown(KeyCode.Alpha3))ResetView(3);
-        if(Input.GetKeyDown(KeyCode.Escape))Cursor.lockState=CursorLockMode.None;
-        else if(Input.GetMouseButtonDown(0))Cursor.lockState=CursorLockMode.Locked;
+        bool escape=Input.GetKeyDown(KeyCode.Escape);
+        if(escape)Cursor.lockState=CursorLockMode.None;
+        else if(Input.GetMouseButtonDown(0)){
+            Cursor.lockState=CursorLockMode.Locked;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            lockDeadline=Time.realtimeSinceStartup+3;
+#endif
+        }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        bool browserLocked=WarehouseLocked()!=0;
+        bool locked=browserLocked&&!escape&&Application.isFocused;
+        // Pointer lock is granted after mouse-up. Never cancel a pending request
+        // just because the browser hasn't delivered pointerlockchange yet.
+        if(!browserLocked&&(wasLocked||Time.realtimeSinceStartup>=lockDeadline)
+            &&Cursor.lockState!=CursorLockMode.None)Cursor.lockState=CursorLockMode.None;
+#else
         bool locked=Cursor.lockState==CursorLockMode.Locked && Application.isFocused;
-        Cursor.visible=!locked;
+#endif
+        Cursor.visible=!locked&&Cursor.lockState!=CursorLockMode.Locked;
         if(locked&&wasLocked){
             yaw=Repeat(yaw+Input.GetAxisRaw("Mouse X")*1.2f,360);
             pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*1.2f,-89,89);

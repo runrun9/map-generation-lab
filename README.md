@@ -4,7 +4,31 @@
 
 Unity 6000.6.0f1 と TypeScript + Three.js で、同じ指示から生成した空間を比較する。PC版Chromeを想定。動作確認用の部屋は手順と操作を検証するため、同じ寸法と配置にしている。比較実験には含めない。
 
-画面をクリックし、WASDで移動、マウスで視点操作。Rで初期位置、Escでマウスを解放。目線1.6 m、移動3 m/s、縦画角65°、実験01の公開比較画像は3840×2160、動作確認用と初稿は1280×720。Unityの+ZをThree.jsの−Zに対応させる。色や照明の計算方法はエンジンごとに異なる。
+実験01と動作確認用の部屋では、画面をクリックし、WASDで移動、マウスで視点操作。Rで初期位置、Escでマウスを解放。目線1.6 m、移動3 m/s、縦画角65°、実験01の公開比較画像は3840×2160、動作確認用と初稿は1280×720。Unityの+ZをThree.jsの−Zに対応させる。色や照明の計算方法はエンジンごとに異なる。
+
+## 実験02　夜間の大型物流倉庫
+
+[比較ページ](https://runrun9.github.io/map-generation-lab/#02) ・ [Unity版](https://runrun9.github.io/map-generation-lab/02/unity/) ・ [Three.js版](https://runrun9.github.io/map-generation-lab/02/threejs/) ・ [共通プロンプト](experiments/02/) ・ [制作記録](results/02/)
+
+PCのブラウザで倉庫を開き、画面をクリック。水色のリングを順番に6つ通過する。WASDで水平移動、マウスで視点操作、Spaceで上昇、Shiftで下降、Eで加速。最初の移動で計測開始、Escで一時停止、再クリックで再開。1またはRでリセット。2と3は下見用。方向と高低差の案内、右上のコース図は両エンジン共通。
+
+### 実験02の再ビルド
+
+実験01と同じ開発環境で、Unity Editorを閉じてリポジトリ直下から実行する。公開するファイルは site/02 に出力される。
+
+```powershell
+npm.cmd --prefix threejs ci
+./build-02.ps1
+node threejs/check-02.mjs
+```
+
+片方だけ作る場合は ./build-02.ps1 unity または ./build-02.ps1 threejs を使用。Unityは [Warehouse.cs](unity/Assets/Warehouse.cs) と [Warehouse.shader](unity/Assets/Warehouse.shader) から実行時生成する。Editorでの確認は Assets/Warehouse02.unity を再生する。Three.js側は [warehouse.ts](threejs/src/warehouse.ts) を使用。飛行計器はブラウザ用の [flight.js](site/02/flight.js) で両方に表示する。計器を変更した場合はThree.jsを再ビルドする。
+
+check-02.mjs はChromeで各3視点を撮影してsite/02に保存し、操作とコースを検証する。公開版でも次のコマンドで画像を上書きせずに確認できる。
+
+```powershell
+node threejs/check-02.mjs both https://runrun9.github.io/map-generation-lab/
+```
 
 ## 実験01　日本の一人暮らし用1Kマンション
 

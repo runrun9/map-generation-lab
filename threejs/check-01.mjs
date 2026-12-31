@@ -22,7 +22,7 @@ try {
     if(m.type()==='error') {errors.push(m.text().slice(0,400)); if(errors.length<=5)console.error(errors.at(-1))}
   })
   async function checkHome(){
-    await page.goto(base)
+    await page.goto(base+'#01')
     for(const view of [2,3,1]){
       await page.locator('[data-view="'+view+'"]').click()
       await page.waitForFunction(n=>[...document.querySelectorAll('.pair img')].filter(el=>el.complete&&el.naturalWidth===3840&&el.naturalHeight===2160&&el.src.endsWith('-'+n+'.jpg')).length===2,view)

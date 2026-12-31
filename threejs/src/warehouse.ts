@@ -122,7 +122,28 @@ const occupancy=new Uint8Array(nx*ny*nz)
 const occlusion=new T.Data3DTexture(occupancy,nx,ny,nz)
 occlusion.format=T.RedFormat
 occlusion.minFilter=occlusion.magFilter=T.LinearFilter
+// Low obstacles cast a tight contact shadow and a softer projected shadow.
+// Bake both once into a separate texture to keep the floor shader cheap.
+const floorMask=surface(1200,2000),floorInk=surface(1200,2000)
+const floorTexture=texture(floorMask)
+floorTexture.flipY=false
+floorMask.fillStyle='#fff'
+floorMask.fillRect(0,0,1200,2000)
+floorInk.scale(40,40)
+floorInk.translate(15,0)
+function footprint(x:number,d:number,w:number,l:number,dx:number,dz:number){
+  floorInk.fillStyle='#000'
+  floorInk.fillRect(x-w/2,d-l/2,w,l)
+  floorInk.fillStyle='rgba(0,0,0,.19)'
+  for(let i=1;i<=12;i++)floorInk.fillRect(x-w/2+dx*i/12,d-l/2+dz*i/12,w,l)
+}
 function bake(){
+  for(const [size,opacity] of [[15,.55],[3,.66]] as const){
+    floorMask.filter='blur('+size+'px)'
+    floorMask.globalAlpha=opacity
+    floorMask.drawImage(floorInk.canvas,0,0)
+  }
+  floorTexture.needsUpdate=true
   const scratch=new Uint8Array(occupancy.length)
   for(let pass=0;pass<2;pass++)for(const step of [1,nx,stride]){
     for(let i=step;i<occupancy.length-step;i++)
@@ -149,11 +170,11 @@ function register(obj:Solid){
 function solid(x:number,y:number,d:number,w:number,h:number,l:number){
   register({lo:v(x-w/2,y-h/2,d-l/2),hi:v(x+w/2,y+h/2,d+l/2),r:0})
 }
-const lampPoints=[v(-2.5,3.7,7),v(9.7,4,21),v(-8,4.8,39),v(4.7,4.6,48),v(-13,3.5,20),v(13,3.5,39)]
+const lampPoints=[v(-1.82,3.79,7.42),v(9.62,4,27),v(-7.6,4.8,39),v(3.12,4.45,33.48),v(-13,3.5,20),v(13,3.5,39)]
 const material=new T.ShaderMaterial({
   side:T.DoubleSide,
   uniforms:{maps:{value:texture(atlas)},grain:{value:texture(concrete)},field:{value:occlusion},
-    lamps:{value:lampPoints},target:{value:v()}},
+    lamps:{value:lampPoints},target:{value:v()},shadowInk:{value:floorTexture}},
   vertexShader:`
     attribute vec3 pigment;
     attribute vec2 info;
@@ -167,7 +188,7 @@ const material=new T.ShaderMaterial({
     precision highp sampler3D;
     varying vec3 P,N,C;
     varying vec2 uv0,F;
-    uniform sampler2D maps,grain;
+    uniform sampler2D maps,grain,shadowInk;
     uniform sampler3D field;
     uniform vec3 lamps[6],target;
     vec3 sampleLamp(vec3 to,vec3 n,vec3 eye,vec3 tint,float gloss){
@@ -193,15 +214,19 @@ const material=new T.ShaderMaterial({
       float ao=max(.28,1.-1.22*texture(field,q).r);
       ao*=.74+.26*smoothstep(0.,.53,P.y+max(n.y,0.));
       float high=P.y*.1;
-      vec3 light=vec3(.31,.42,.57)*(.86+.26*n.y+.24*high);
+      vec3 light=vec3(.32,.415,.57)*(.88+.18*n.y+.16*high);
       vec2 led=vec2(clamp(floor((P.x+3.)/6.)*6.,-12.,12.),clamp(floor(P.z/8.)*8.+4.,4.,44.));
       vec3 to=vec3(led.x,8.92,led.y)-P;
-      float cone=exp(-dot(to.xz,to.xz)*.089);
-      light+=sampleLamp(to,n,eye,vec3(.85,1.,1.2),21.)*(1.18+4.85*cone)*(1.-smoothstep(8.5,9.4,P.y));
-      light+=vec3(.07,.16,.29)*smoothstep(5.,10.,P.y);
+      float cone=exp(-dot(to.xz,to.xz)*.146);
+      light+=sampleLamp(to,n,eye,vec3(.84,.98,1.18),21.)*(1.04+5.4*cone)*(1.-smoothstep(8.5,9.4,P.y));
+      light+=vec3(.045,.095,.19)*smoothstep(5.,10.,P.y);
+      vec3 amber=vec3(0.);
       for(int i=0;i<6;i++){
         vec3 a=lamps[i]-P;
-        if(dot(a,a)<53.)light+=sampleLamp(a,n,eye,vec3(1.83,.76,.19),20.)*(1.-smoothstep(21.,53.,dot(a,a)));
+        if(dot(a,a)<53.){
+          light+=sampleLamp(a,n,eye,vec3(2.22,.96,.24),20.)*(1.-smoothstep(17.,53.,dot(a,a)));
+          if(id<-.5)amber+=vec3(.73,.34,.06)*pow(max(0.,dot(normalize(a),reflect(-eye,n))),21.);
+        }
       }
       vec3 diff=P-target;
       float rr=length(vec2(length(diff.xy)-1.,diff.z));
@@ -212,19 +237,24 @@ const material=new T.ShaderMaterial({
         vec2 st=P.xz+vec2(15.,0.);
         vec2 seam=abs(fract(st/5.+.5)-.5);
         float rough=texture2D(grain,P.xz*.43).r;
-        col*=.41+.85*g+.35*rough;
+        col*=.28+.86*g+.39*rough;
+        ao*=.18+.82*texture2D(shadowInk,st/vec2(30.,50.)).r;
         col*=.58+.42*smoothstep(.0008,.003,min(seam.x,seam.y));
         vec3 ref=reflect(-eye,n);
         vec2 hit=P.xz+ref.xz*8.9/max(.05,ref.y);
         vec2 u=hit-vec2(clamp(floor((hit.x+3.)/6.)*6.,-12.,12.),clamp(floor(hit.y/8.)*8.+4.,4.,44.));
-        shine=vec3(.29,.42,.54)*exp(-dot(u,u)*.1)*rough;
-        shine+=vec3(.01,.41,.52)*rough*exp(-.3*length(diff.xz))*pow(max(0.,dot(ref,normalize(target-P))),9.);
+        shine=(amber+vec3(.19,.29,.43)*exp(-dot(u,u)*.14))*rough;
+        float hitT=-diff.z/(abs(ref.z)<.001 ? .001 : ref.z);
+        float reflected=abs(length((diff+ref*max(hitT,0.)).xy)-1.);
+        shine+=vec3(.01,.58,.71)*rough*exp(-1.85*reflected-.18*length(diff.xz))*step(diff.z*ref.z,0.);
         shine*=ao;
       }else col*=.936+.117*g;
       vec3 color=col*light*ao+shine;
+      vec3 above=max(color-.76,vec3(0.));
+      color=min(color,vec3(.76))+above/(1.+4.3*above);
       color=mix(color,col,clamp(F.y,0.,1.));
       float dist=length(cameraPosition*vec3(1.,1.,-1.)-P);
-      color=mix(color,vec3(.13,.21,.31),1.-exp(-.0105*dist));
+      color=mix(color,vec3(.11,.195,.30),1.-exp(-.013*dist));
       gl_FragColor=vec4(color,1.);
     }`
 })
@@ -360,18 +390,19 @@ for(let x=-12;x<=12;x+=6)for(let z=4;z<50;z+=8){
   for(const dx of [-.66,.66])rod(v(x+dx,y,z),v(x+dx,10,z),.016,steel)
   box(x,y+.03,z,2.08,.16,.43,dark)
   for(const dz of [-.12,.12])box(x,y-.059,z+dz,1.96,.042,.15,0xe0faff,false,0,1)
-  halo(x,y-.11,z,4.8,2.74,0x98ceff,.57)
+  halo(x,y-.16,z,5.45,2.85,0x98ceff,.81)
 }
 for(const p of lampPoints){
   rod(p,v(p.x,9.65,p.z),.024,black)
   box(p.x,p.y+.16,p.z,.55,.24,.34,dark)
   box(p.x,p.y,p.z,.48,.11,.28,0xffdb86,true,0,1)
-  halo(p.x,p.y-.1,p.z,3.25,2.5,0xff9623,.76)
+  halo(p.x,p.y-.16,p.z,3.7,2.85,0xff9623,.92)
 }
 flush()
 
 const timber=0xb88250
 function pallet(x:number,y:number,z:number,w=1.16,l=1.12){
+  if(y===0)footprint(x,z,w,l,-.41,.26)
   solid(x,y+.082,z,w,.164,l)
   for(const dx of [-.42,0,.42]){
     box(x+dx*w,y+.06,z,w*.115,.12,l,timber,false)
@@ -390,6 +421,7 @@ function freight(x:number,y:number,z:number,h:number){
   }
 }
 function rack(x:number,start:number,end:number,name:string){
+  footprint(x,(start+end)*.5,2.53,end-start,.32,.44)
   const count=Math.round((end-start)/3.06),step=(end-start)/count
   const tag=sign(name,'STORAGE  /  '+name[0])
   for(let i=0;i<=count;i++){
@@ -410,6 +442,11 @@ function rack(x:number,start:number,end:number,name:string){
         box(x+s*1.286,y,z-.68,.01,.102,.35,0xf7ecca,false)
       }
       box(x,y+.03,z,2.4,.078,step,0x4e5c68)
+      if(level===4){
+        for(const offset of [-.47,-.25,0,.25,.47])
+          box(x,y+.073,z+offset*step,2.35,.012,.022,0x233446,false)
+        for(const s of [-1,1])box(x+1.066*s,y+.075,z,.034,.014,step,steel,false)
+      }
       if(level===4)continue
       if((i+level)%4===2||rand()<.105)continue
       for(const a of [-.58,.58])for(const b of [-.635,.635])
@@ -418,8 +455,9 @@ function rack(x:number,start:number,end:number,name:string){
   }
   for(const s of [-1,1]){
     const z=s<0?start:end
-    board(x,5.23,z+s*.128,2.27,1.23,tag,s,.51)
-    box(x,.32,z+s*.244,2.8,.46,.16,white,true,hazard)
+    board(x,name==='A1'&&s===-1?4.79:5.23,z+s*.128,2.27,1.23,tag,s,.51)
+    box(x,.32,z+s*.244,2.8,.46,.16,white,true,hazard,.22)
+    footprint(x,z+s*.244,2.78,.22,.08,.06)
     for(const dx of [-1.28,1.28]){
       rod(v(x+dx,0,z+s*.27),v(x+dx,.86,z+s*.27),.098,yellow,true,10)
       rod(v(x+dx,.5,z+s*.27),v(x+dx,.68,z+s*.27),.1,black,false,10)
@@ -440,9 +478,11 @@ for(const x of [1.46,2.68])for(let j=0;j<4;j++)pallet(x,j*.167,19)
 for(let x=-1;x<=2;x+=1.3)for(const z of [30,31.3,32.6])freight(x,0,z,1.18)
 function forklift(x:number,d:number,dir:number){
   const z=(offset:number)=>d+dir*offset
+  footprint(x,d,1.51,2.34,-.55,-dir*.56)
+  footprint(x,z(1.13),1.15,.21,-.48,-dir*.71)
   const gold=0xffac0c
   box(x,.38,d,1.24,.39,2.12,black)
-  box(x,.74,z(-.28),1.39,.49,1.73,gold)
+  box(x,.74,z(-.28),1.39,.49,1.73,gold,true,0,.19)
   box(x,1.08,z(-.72),1.32,.27,.75,gold)
   box(x,.77,z(.7),1.18,.29,.55,dark)
   box(x,1.02,z(-1.08),1.23,.24,.17,black)
@@ -450,36 +490,56 @@ function forklift(x:number,d:number,dir:number){
     for(const dz of [-.73,.73]){
       const r=dz>0?.395:.32
       const wheel=(a:number,b:number,radius:number,c:number)=>rod(v(x+s*a,r,z(dz)),v(x+s*b,r,z(dz)),radius,c,false,16)
-      wheel(.48,.792,r,black);wheel(.795,.812,r*.62,steel);wheel(.814,.83,r*.39,dark)
-      solid(x+s*.645,r,z(dz),.33,2*r,1.64*r)
+      wheel(.48,.792,r,black);wheel(.795,.812,r*.64,steel);wheel(.814,.83,r*.43,dark)
+      wheel(.831,.846,r*.22,0xe6a21a)
+      for(let i=0;i<6;i++){
+        const h=r+Math.sin(i*tau/6)*r*.33,t=z(dz)+Math.cos(i*tau/6)*r*.33
+        rod(v(x+s*.83,h,t),v(x+s*.848,h,t),.018,0xc5d3d7,false,8)
+      }
+      // Approximate the cylindrical tire with narrow horizontal chords.
+      for(let k=-4;k<=4;k++){
+        const h=2*r/9
+        solid(x+s*.66,r+k*h,z(dz),.36,h,2*Math.sqrt(r*r-(k*h)**2))
+      }
     }
     for(const a of [-.58,.67])rod(v(x+s*.59,.92,z(a)),v(x+s*.56,2.35,z(a-.09)),.056,dark)
-    box(x+s*.51,1.37,z(1.13),.102,2.62,.17,black)
+    box(x+s*.51,1.37,z(1.13),.102,2.62,.17,0x303844)
+    box(x+s*.51,1.37,z(1.222),.031,2.55,.014,steel,false)
+    for(const h of [.43,2.41])box(x+s*.51,h,z(1.237),.084,.21,.017,yellow,false,0,.44)
+    rod(v(x+s*.256,.42,z(1.089)),v(x+s*.256,1.35,z(1.089)),.055,black)
+    rod(v(x+s*.256,1.34,z(1.089)),v(x+s*.256,2.61,z(1.089)),.034,0xb9cdd4)
+    box(x+s*.702,.875,z(-.378),.018,.114,1.43,white,false,hazard,.29)
+    for(let j=0;j<5;j++)box(x+s*.702,.687,z(-.42+j*.12),.021,.145,.041,dark,false)
     box(x+s*.385,1.41,z(1.18),.082,2.52,.11,steel)
     box(x+s*.377,.49,z(1.33),.125,.88,.126,dark)
     box(x+s*.377,.085,z(1.91),.131,.085,1.27,dark)
-    box(x+s*.52,2.21,z(.678),.19,.12,.093,0xffffe0,false,0,1)
+    footprint(x+s*.377,z(1.91),.135,1.27,-.094,.045)
+    box(x+s*.52,2.21,z(.64),.228,.16,.13,black)
+    box(x+s*.52,2.21,z(.714),.19,.12,.036,0xfff3c4,false,0,1)
+    halo(x+s*.52,2.21,z(.78),.89,.65,0xffc88c,.53)
     box(x+s*.53,1.11,z(-1.175),.17,.072,.03,0xff3131,false,0,1)
   }
-  for(const a of [.37,.86,2.63])box(x,a,z(1.22),1.16,.104,.154,black)
+  for(const a of [.37,.86,2.63])box(x,a,z(1.22),1.16,.104,.154,0x313c4a)
+  box(x,2.63,z(1.303),.78,.089,.016,white,false,hazard,.5)
+  board(x,.628,z(1.3),.46,.245,forkliftLogo,dir,.6)
   for(let i=-2;i<=2;i++)rod(v(x+i*.14,.89,z(1.2)),v(x+i*.14,1.61,z(1.2)),.018,steel)
   box(x,1.64,z(1.2),.92,.068,.09,steel)
   box(x,1.092,d,.63,.147,.59,black)
   box(x,1.38,z(-.307),.62,.65,.12,black)
   rod(v(x,.84,z(.51)),v(x,1.47,z(.38)),.05,dark)
   rod(v(x,1.47,z(.38)),v(x,1.52,z(.38)),.189,black,false,12)
-  box(x,2.359,z(-.057),1.43,.113,1.63,gold)
+  box(x,2.359,z(-.057),1.43,.113,1.63,gold,true,0,.23)
   for(let j=-2;j<=2;j++)box(x+j*.18,2.424,d,.11,.025,1.22,dark,false)
   rod(v(x-.47,2.4,z(-.59)),v(x-.47,2.65,z(-.59)),.095,0xff8005,true,12,1)
   halo(x-.47,2.64,z(-.59),1.5,1.27,0xff8d11,.79)
   board(x,.69,z(-1.17),.69,.34,forkliftLogo,-dir)
 }
-forklift(-2.61,6.87,-1)
+forklift(-2.45,7.08,-1)
 forklift(3.74,31.76,1)
 forklift(-12.44,17.5,-1)
 // Elevated transfer line over the return aisle.
 for(const s of [-1,1]){
-  box(8,3.03,26+s*.664,4.84,.29,.119,white,true,hazard)
+  box(8,3.03,26+s*.664,4.84,.29,.119,white,true,hazard,.38)
   for(const x of [6.02,9.98]){
     box(x,1.49,26+s*.61,.155,2.98,.147,steel)
     box(x,.43,26+s*.61,.226,.86,.208,yellow)
@@ -487,7 +547,7 @@ for(const s of [-1,1]){
 }
 for(let x=5.68;x<10.39;x+=.152)rod(v(x,3.11,25.36),v(x,3.11,26.64),.069,steel,false,8)
 solid(8,3.11,26,4.8,.138,1.29)
-board(8,3.44,26.75,1.48,.65,warn,1)
+board(8,3.44,26.75,1.48,.65,warn,1,.68)
 for(const x of [6.52,9.47])freight(x,3.184,26,.88)
 for(const z of [25.43,26.57])box(8,2.95,z,2.6,.082,.121,0xffbe69,false,0,1)
 // Rear mezzanine, stairs and glazed operations room.
@@ -505,6 +565,8 @@ function fence(a:V,b:V,mesh=false){
   for(const dy of [.04,h*.5,h])rod(a.clone().add(v(0,dy)),b.clone().add(v(0,dy)),.046,mesh?dark:yellow)
 }
 box(-10.54,3.82,43.55,8.84,.36,12.87,steel)
+footprint(-10.54,43.55,8.84,12.87,.21,.26)
+footprint(-5.23,43.12,1.8,7,.32,.15)
 for(const x of [-14.47,-6.45])for(const z of [37.55,43,49.5])box(x,1.84,z,.256,3.68,.26,dark)
 fence(v(-14.93,4,37.2),v(-6.18,4,37.2))
 fence(v(-6.18,4,37.2),v(-6.18,4,46.59))
@@ -561,11 +623,11 @@ const rings=gates.map((p,index)=>{
         float frame=1.-smoothstep(.047,.054,abs(r-1.052));
         float core=(1.-smoothstep(.023,.034,d))*step(-.965,cos(8.*a));
         float bar=(1.-smoothstep(.021,.027,abs(r-1.146)))*tick;
-        float shine=exp(-11.*d)*(.92+.08*sin(clock*3.));
-        float alpha=max(frame,bar)*(.45+activeRing*.55)+on*shine*(.1+.52*activeRing);
+        float shine=exp(-8.8*d)*(.92+.08*sin(clock*3.));
+        float alpha=max(frame,bar)*(.45+activeRing*.55)+on*shine*(.1+.58*activeRing);
         if(alpha<.004)discard;
-        vec3 c=mix(vec3(.075,.135,.195),vec3(.06,.91,1.),on*min(1.,core+bar+shine*.6));
-        c+=vec3(.61,.13,.07)*activeRing*(1.-smoothstep(.0,.018,d))*core;
+        vec3 c=mix(vec3(.075,.135,.195),vec3(.06,.91,1.),on*min(1.,core+bar+shine*.6+activeRing*.48));
+        c+=vec3(.79,.13,.07)*activeRing*(1.-smoothstep(.0,.022,d))*core;
         gl_FragColor=vec4(c,clamp(alpha,0.,1.));
       }`
   })

@@ -131,6 +131,18 @@ Shader "Lab02/Warehouse"
      float3 w=float3(p.x>0 ? 14.45 : -14.45,3.7,6+12*floor((p.z+0.)/12))-p;
      float3 amber=float3(1,.51,.175);
      light+=amber*exp2(-.061*dot(w,w))*(.46+max(0,dot(n,normalize(w))));
+     // Picking lights sit on the two short ends of each rack.
+     float2 rackEnds=p.x<-6.4 ? float2(-10.4,p.z<22 ? 10.13 : 34.89)
+                    : p.x<.815 ? float2(-2.4,p.z<24 ? 17.12 : 31.74)
+                    : p.x<7.765 ? float2(4.03,p.z<21 ? 10.13 : 31.51)
+                    : float2(11.5,p.z<19 ? 10.13 : 28.13);
+     float3 pick=float3(rackEnds.x,2.25,rackEnds.y)-p;
+     float energy=exp2(-dot(pick,pick)*.41)*saturate(.98+pick.y*.65);
+     light+=amber*energy*(.81+max(0,dot(n,normalize(pick)))*1.25);
+     // Light from the two parked trucks in the service aisles.
+     float3 forklift=p.z<26 ? float3(1.97,1.94,14.4) : float3(-5.38,1.88,36.5);
+     float3 reach=forklift-p;
+     light+=float3(.93,.68,.39)*exp2(-dot(reach,reach)*.24)*(.45+max(0,dot(n,normalize(reach))));
      float3 office=p-float3(-10.5,3.26,42.68);
      light+=amber*.85*exp2(-dot(office,office)*.097);
      float3 loft=p-float3(12.2,3.72,38.88);
@@ -163,7 +175,9 @@ Shader "Lab02/Warehouse"
       float2 delta=p.xz-_Target.xz;
       light+=float3(0,.74,1)*_Target.w*exp2(-dot(delta,delta)*.59-_Target.y*.45);
      }
-     c=(c*light+float3(.7,.87,1)*spec)*ao;
+     float2 streak=p.xz-rackEnds;
+     float warmSpec=exp2(-streak.x*streak.x*2.1-streak.y*streak.y*.36)*saturate(1-p.y)*.146;
+     c=(c*light+float3(.7,.87,1)*spec+amber*warmSpec)*ao;
     }
     return float4(displayColor(lerp(c,air,fog)),1);
    }
