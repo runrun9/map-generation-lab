@@ -34,10 +34,19 @@ document.addEventListener('pointerlockchange',()=>document.body.classList.toggle
 <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
 <script src="Build/unity.loader.js" onerror="failed('Loader missing')"></script>
 <script>
+function renderScale(){
+  return Math.min(2,Math.sqrt(3840*2160/Math.max(1,innerWidth*innerHeight)),4096/Math.max(innerWidth,innerHeight))
+}
 createUnityInstance(document.querySelector('canvas'),{
+  devicePixelRatio:renderScale(),
   dataUrl:'Build/unity.data',frameworkUrl:'Build/unity.framework.js',codeUrl:'Build/unity.wasm',
   streamingAssetsUrl:'StreamingAssets',companyName:'MapLab',productName:'Apartment 01',productVersion:'1.0'
-},p=>document.querySelector('progress').value=p).then(loaded).catch(failed)
+},p=>document.querySelector('progress').value=p).then(instance=>{
+  const sync=()=>{instance.Module.devicePixelRatio=renderScale()}
+  window.addEventListener("resize",sync)
+  sync()
+  loaded()
+}).catch(failed)
 </script>
 </body>
 </html>

@@ -116,6 +116,7 @@ public class Apartment : MonoBehaviour
         Rng.InitState(439);
         cam=Camera.main;
         if(!cam)cam=new GameObject("View").AddComponent<Camera>();
+        cam.allowMSAA=true;
         cam.fieldOfView=65;cam.nearClipPlane=.025f;cam.farClipPlane=110;
         cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Col(0x091332);
         ResetView(1);
@@ -129,7 +130,7 @@ public class Apartment : MonoBehaviour
         Texture2D grain=new Texture2D(256,256,TextureFormat.RGBA32,true,true);
         var data=new Color32[65536];
         for(int i=0;i<data.Length;i++)data[i]=new Color32((byte)Rng.Range(0,256),0,0,255);
-        grain.SetPixels32(data);grain.Apply(true,true);mat.mainTexture=grain;
+        grain.SetPixels32(data);grain.filterMode=FilterMode.Trilinear;grain.anisoLevel=16;grain.Apply(true,true);mat.mainTexture=grain;
         model.AddComponent<MeshRenderer>().sharedMaterial=mat;
         mesh.UploadMeshData(true);
         points.Clear();normals.Clear();colors.Clear();uv.Clear();indices.Clear();
@@ -742,4 +743,3 @@ public class Apartment : MonoBehaviour
         }
     }
 }
-

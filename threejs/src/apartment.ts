@@ -32,7 +32,7 @@ function texture(w:number,h:number,draw:(c:CanvasRenderingContext2D)=>void){
  const canvas=document.createElement('canvas')
  canvas.width=w; canvas.height=h;draw(canvas.getContext('2d')!)
  const t=new THREE.CanvasTexture(canvas)
- t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy())
  t.wrapS=t.wrapT=THREE.RepeatWrapping
  return t
 }
@@ -735,7 +735,7 @@ function teleport(n:number){
 function resize(){
  camera.aspect=innerWidth/innerHeight
  camera.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(1.6,window.devicePixelRatio))
+ renderer.setPixelRatio(Math.min(2,Math.sqrt(3840*2160/Math.max(1,innerWidth*innerHeight)),4096/Math.max(innerWidth,innerHeight)))
  renderer.setSize(innerWidth,innerHeight)
  dirty=true
 }

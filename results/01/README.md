@@ -2,13 +2,20 @@
 
 [比較ページ](https://runrun9.github.io/map-generation-lab/) ・ [共通プロンプト](../../experiments/01/) ・ [初稿のソース](https://github.com/runrun9/map-generation-lab/tree/8cbfad2)
 
-同じ制作指示を別々のセッションで実行した。両者は互いの実装や画像を見ずに制作し、各自の初稿3枚だけを参照して1回ずつ見直した。画像は同じサイズ、同じカメラ位置で撮影した。室内の寸法や家具の位置は実装ごとに決めている。
+同じ制作指示を別々のセッションで実行した。両者は互いの実装や画像を見ずに制作し、各自の初稿3枚だけを参照して1回ずつ見直した。各段階で両エンジンの画像サイズとカメラ位置をそろえた。室内の寸法や家具の位置は実装ごとに決めている。
 
 | 視点 | Unity 初稿 | Unity 見直し後 | Three.js 初稿 | Three.js 見直し後 |
 |---|---|---|---|---|
 | 洋室入口 | [画像](first/unity-1.jpg) | [画像](../../site/01/unity-1.jpg) | [画像](first/threejs-1.jpg) | [画像](../../site/01/threejs-1.jpg) |
 | 玄関 | [画像](first/unity-2.jpg) | [画像](../../site/01/unity-2.jpg) | [画像](first/threejs-2.jpg) | [画像](../../site/01/threejs-2.jpg) |
 | 窓際 | [画像](first/unity-3.jpg) | [画像](../../site/01/unity-3.jpg) | [画像](first/threejs-3.jpg) | [画像](../../site/01/threejs-3.jpg) |
+
+## 公開版の画質
+
+初稿は1280×720。見直し後の画像は画質設定の変更後に3840×2160で再撮影した。造形だけを比較する場合は[変更前の見直し版（1280×720）](https://github.com/runrun9/map-generation-lab/tree/929bb72979e86ccf9ae2ce2bb8c6730c8857af3d/site/01)を使用できる。
+
+- 両方ともCSS表示サイズの縦横最大2倍で描画し、総画素数を3840×2160相当、長辺を4096pxまでに制限。異方性フィルタリングは最大16倍。
+- UnityのWebGL向けHigh設定は4x MSAA。Three.jsはブラウザのアンチエイリアスを有効化。検証用ChromeではUnityの内部レンダーターゲットとThree.jsの描画バッファでいずれも4サンプルを確認。実際のサンプル数や負荷はGPUやブラウザに依存する。
 
 ## 間取りと見直し箇所
 
