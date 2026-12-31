@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜間の大型物流倉庫 | Map Lab</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;overflow:hidden;background:#091725;color:white;font:15px system-ui,sans-serif}
+canvas{display:block;outline:none;width:100vw!important;height:100vh!important}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;color:#adbdc7;background:#0b1a23;text-align:center}
+#load[hidden]{display:none}
+#load strong{font:600 14px monospace;letter-spacing:.18em;color:#67f7e6}
+#load progress{width:260px;accent-color:#67f7e6}
+</style></head>
+<body>
+<div id="load"><strong>02　/　NIGHT SHIFT</strong><progress max="1"></progress><span>倉庫を読み込んでいます</span></div>
+<script>
+const loadPanel=document.getElementById('load')
+function loaded(){loadPanel.hidden=true}
+function failed(error){loadPanel.querySelector('span').textContent='読み込みに失敗しました。WebGL対応のPCで開いてください。';console.error(error)}
+</script>
+<script src="../flight.js"></script>
+<canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+<script src="Build/unity.loader.js" onerror="failed('Loader missing')"></script>
+<script>
+function renderScale(){
+  return Math.min(2,Math.sqrt(3840*2160/Math.max(1,innerWidth*innerHeight)),4096/Math.max(innerWidth,innerHeight))
+}
+createUnityInstance(document.querySelector('canvas'),{
+  devicePixelRatio:renderScale(),
+  dataUrl:'Build/unity.data',frameworkUrl:'Build/unity.framework.js',codeUrl:'Build/unity.wasm',
+  streamingAssetsUrl:'StreamingAssets',companyName:'MapLab',productName:'Warehouse 02',productVersion:'1.0'
+},p=>document.querySelector('progress').value=p).then(instance=>{
+  const sync=()=>{instance.Module.devicePixelRatio=renderScale()}
+  window.addEventListener("resize",sync)
+  sync()
+  loaded()
+}).catch(failed)
+</script>
+</body>
+</html>
