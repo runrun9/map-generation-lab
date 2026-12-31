@@ -73,9 +73,8 @@ body{font-size:14px;padding-inline:4vw}nav{font-size:12px;gap:10px}.brand{font-s
 }
 .metrics{margin-top:36px;padding-top:26px;border-top:2px solid var(--ink);scroll-margin-top:16px}
 .metrics h2{font-size:clamp(24px,3vw,36px);line-height:1.25;letter-spacing:-.03em}
-.metrics h3{margin:0;font-size:18px}
 .metrics .sub{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.1em;color:#ae4626;margin:0 0 8px}
-.metrics .head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:28px 0 10px}
+.metrics .head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .metrics .head a,.metrics p,.metrics summary{font-size:14px}
 .metrics table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:1.5}
 .metrics th,.metrics td{padding:11px 15px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -89,8 +88,6 @@ body{font-size:14px;padding-inline:4vw}nav{font-size:12px;gap:10px}.brand{font-s
 .metrics .total th{font-weight:700}
 .metrics details{margin:12px 0 0;border:0;padding:4px 0}
 .metrics summary{color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:4px}
-.metrics .token-controls{display:flex;gap:4px}
-.metrics button{padding:6px 12px;font-size:14px}
 .metrics .meter{display:block;background:#d2dcd6;border-radius:4px;height:6px;margin:6px 0 1px 0}
 .metrics .meter i{display:block;height:100%;border-radius:4px;background:#24736e}
 .metrics td:last-child .meter i{background:#c65330}
@@ -99,9 +96,8 @@ body{font-size:14px;padding-inline:4vw}nav{font-size:12px;gap:10px}.brand{font-s
 @media(max-width:760px){
 .metrics th,.metrics td{padding:9px 5px;font-size:13px}
 .metrics th:first-child{width:35%}
-.metrics .head a,.metrics p,.metrics button,.metrics summary{font-size:13px}
+.metrics .head a,.metrics p,.metrics summary{font-size:13px}
 .metrics .head{margin-top:23px}
-.metrics h3{font-size:17px}
 header{column-gap:6px}nav{gap:9px}
 }
 .metrics .switch{width:auto;order:initial}
@@ -136,30 +132,16 @@ header{column-gap:6px}nav{gap:9px}
 <div id="walk" class="legend" hidden><span>PCで画面をクリックして開始</span><span><kbd>WASD</kbd> 移動</span><span>マウスで視点操作</span><span><kbd>1</kbd> 洋室入口　<kbd>2</kbd> 玄関　<kbd>3</kbd> 窓際</span><span><kbd>R</kbd> リセット</span><span><kbd>Esc</kbd> 解除</span></div>
 <section class="metrics" id="metrics" aria-labelledby="metrics-heading">
 <div class="sub" id="metric-id"></div>
-<div class="head" style="margin-top:0"><h2 id="metrics-heading">生成結果の比較</h2><div class="switch" role="navigation" aria-label="評価するマップ"><a href="#01-metrics">01　1K</a><a href="#02-metrics">02　倉庫</a></div></div>
-<p id="scope"></p>
-<div class="head"><h3>仕様と動作</h3><a id="evidence">画像と検証記録 ↗</a></div>
-<div id="checks"></div>
-<details><summary>確認方法と判定範囲</summary><p id="basis"></p>
-<div class="links"><a id="sourceUnity">Unity の実装 ↗</a><a id="sourceThree">Three.js の実装 ↗</a><a id="tests">操作テスト ↗</a></div></details>
-<div class="head"><h3>トークン使用量</h3>
-<div class="token-controls" role="group" aria-label="トークンの集計範囲">
-<button id="single" aria-pressed="true">この実験</button><button id="combined" aria-pressed="false">2実験の合計</button>
-</div></div>
-<div id="tokens" aria-live="polite"></div>
-<p>初稿と見直しを担当したサブエージェントの累計です。入力にはキャッシュ分を含みます。親の作業や公開後の調整は集計外です。</p>
-<details><summary>集計方法と注意点</summary>
-<p>4つの独立したセッションの最終累計値を、各呼び出しの使用量の和と照合しました。合計は入力と出力の和です。入力には再送された文脈、指示、ツール結果、待機中の呼び出しも含まれます。キャッシュ分は入力の内数であり、合計に加算しません。</p>
-<p>親が担当した共通画面、ビルド、検証、公開などは含みません。キャッシュの再利用率や作業手順も異なるため、トークン数から料金やエンジン固有の効率は判断できません。</p>
-<div class="links"><a href="./metrics/usage.json">集計値を開く（JSON）</a></div>
-</details>
-<div class="head"><h3>起動と描画の実測値</h3><a href="./metrics/benchmark.json">各回のデータ ↗</a></div>
+<div class="head"><h2 id="metrics-heading">生成結果の比較</h2><div class="switch" role="navigation" aria-label="評価するマップ"><a href="#01-metrics">01　1K</a><a href="#02-metrics">02　倉庫</a></div></div>
+<div id="checks" aria-live="polite">計測データを読み込んでいます。</div>
+<p id="insight" class="insight"></p>
+<p>起動時間と描画速度はソフトウェア描画での測定値です。実機のGPUで遊ぶときの速度は環境によって変わります。</p>
+<details><summary>測定条件と元データ</summary>
+<p>トークン使用量は、初稿と見直しを担当した各エージェントの入力と出力の合計です。キャッシュ済み入力を含み、統合・公開作業と公開後の調整は除きます。料金とは異なります。</p>
+<p id="combined"></p>
+<p id="basis"></p>
 <p id="perf-note"></p>
-<div id="perf"></div>
-<details><summary>計測条件と指標の読み方</summary>
-<p>ローカル配信の同じビルドを新しいブラウザコンテキストで各3回開き、各指標の中央値を表示。起動時間はページ遷移から、読み込み表示が消えて三角形を100枚超描いたフレームを検出するまで。起動ファイルはそのページが読み込んだファイルの圧縮前の合計で、比較ページの画像は除外しました。</p>
-<p>初期視点で毎フレーム描き直すようにRキーのイベントを送り、12フレームの準備後に30フレームを計測。FPSは描画命令を出したフレームの頻度です。描画呼び出し数と三角形数はWebGLへの送信量で、画面外や重なった部分も含みます。数が多いほど高品質とは限りません。</p>
-<div class="links"><a href="https://github.com/runrun9/map-generation-lab/blob/main/threejs/benchmark.mjs">計測スクリプト ↗</a></div>
+<div class="links"><a id="evidence">画像と検証記録 ↗</a><a href="./metrics/usage.json">トークン集計（JSON）</a><a href="./metrics/benchmark.json">描画計測（JSON）</a><a href="https://github.com/runrun9/map-generation-lab/blob/main/threejs/benchmark.mjs">計測コード ↗</a></div>
 </details>
 </section>
 <details>

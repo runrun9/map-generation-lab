@@ -10,7 +10,7 @@ Unity 6000.6.0f1 と TypeScript + Three.js で、同じ指示から生成した�
 
 [実験01の評価表](https://runrun9.github.io/map-generation-lab/#01-metrics) ・ [実験02の評価表](https://runrun9.github.io/map-generation-lab/#02-metrics)
 
-仕様・動作、トークン数、描画負荷を別々に比較する。生成の記録は [usage.json](site/metrics/usage.json) に集計値のみを保存した。各担当セッションの初稿から見直し終了までの入力と出力を合算し、各回の使用量の和と照合済み。cached は input に含まれる。親が担当したビルド・検証・公開や後日の調整は集計外。
+トークン使用量、指定寸法の再現、移動テスト、起動時間、描画速度の5項目を比較する。生成の記録は [usage.json](site/metrics/usage.json) に集計値のみを保存した。各担当セッションの初稿から見直し終了までの入力と出力を合算し、各回の使用量の和と照合済み。cached は input に含まれる。親が担当したビルド・検証・公開や後日の調整は集計外。
 
 [実行時の測定値](site/metrics/benchmark.json) はリポジトリ直下から node threejs/benchmark.mjs で更新できる。既定ではローカルのChromeをソフトウェア描画で使用。初期視点での再描画の比較で、実機GPUでのプレイ時の速度は別途測定が必要。
 
