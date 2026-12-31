@@ -6,6 +6,30 @@ Unity 6000.6.0f1 と TypeScript + Three.js で、同じ指示から生成した�
 
 画面をクリックし、WASDで移動、マウスで視点操作。Rで初期位置、Escでマウスを解放。目線1.6 m、移動3 m/s、縦画角65°、基準画像1280×720。Unityの+ZをThree.jsの−Zに対応させる。色や照明の計算方法はエンジンごとに異なる。
 
+## 実験01　日本の一人暮らし用1Kマンション
+
+[Unity版](https://runrun9.github.io/map-generation-lab/01/unity/) ・ [Three.js版](https://runrun9.github.io/map-generation-lab/01/threejs/) ・ [共通プロンプト](experiments/01/) ・ [制作記録と画像](results/01/)
+
+クリックで視点を操作。1 は洋室入口、2 は玄関、3 は窓際。R は洋室入口へ戻る。Esc でポインターを解放すると、比較ページへのリンクと別エンジンへの切り替えが表示される。
+
+### 実験01の再ビルド
+
+Unity Editor を閉じ、リポジトリ直下で実行する。開発環境は下記と同じ。ビルド済みの site を見るだけなら不要。
+
+```powershell
+npm.cmd --prefix threejs ci
+./build-01.ps1
+node threejs/check-01.mjs
+```
+
+片方のみを更新する場合は ./build-01.ps1 unity または ./build-01.ps1 threejs を使用する。Unity 側は [Apartment.cs](unity/Assets/Apartment.cs) と [Apartment.shader](unity/Assets/Apartment.shader) から実行時に生成する。Editor では Assets/Apartment01.unity を再生する。Three.js 側は [apartment.ts](threejs/src/apartment.ts) を使用し、開発サーバーの /01/ から確認できる。
+
+check-01.mjs はChromeで3視点と操作を検証し、site/01 の比較画像を更新する。公開版は次のコマンドで画像を上書きせずに検証できる。
+
+```powershell
+node threejs/check-01.mjs both https://runrun9.github.io/map-generation-lab/
+```
+
 ## 別のPCで確認
 
 上の公開リンクを開く。クローン済みならリポジトリ直下で次を実行し、http://127.0.0.1:8080/ を開く。WebGL 2が必要。HTMLの直接起動は不可。
@@ -14,7 +38,7 @@ Unity 6000.6.0f1 と TypeScript + Three.js で、同じ指示から生成した�
 python -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
 
-## 開発と公開
+## 動作確認用の部屋の開発と公開
 
 Windows、Node.js 24、Chrome、Unity 6000.6.0f1とWeb Build Supportを使用。Unityのインストール先が異なる場合は build-unity.ps1 の先頭を変更する。Unity Editorを閉じ、リポジトリ直下で実行する。
 

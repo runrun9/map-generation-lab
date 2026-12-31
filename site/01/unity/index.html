@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一人暮らしの1K · Unity | Map Lab</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#191f24;color:#fff;font:14px/1.5 system-ui,sans-serif}
+canvas{display:block;outline:none;width:100vw!important;height:100vh!important}
+nav,#hint{position:fixed;z-index:2;display:flex;align-items:center;gap:18px;background:#111820d9;border:1px solid #ffffff38;backdrop-filter:blur(10px);padding:12px 18px;border-radius:10px}
+nav{top:16px;left:16px;right:16px;width:max-content;max-width:calc(100% - 32px)}
+a{color:#fff;text-decoration:none}
+a:hover{text-decoration:underline}
+b{color:#ffb381}
+#hint{bottom:18px;left:50%;transform:translateX(-50%);pointer-events:none;width:max-content;max-width:92%;text-align:center}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:12px;background:#17242e;z-index:1}
+progress{width:250px;accent-color:#ffa874}
+.locked nav,.locked #hint,[hidden],#load[hidden]{display:none}
+@media(max-width:700px){nav,#hint{font-size:12px;gap:8px}}
+</style>
+</head>
+<body>
+<nav><a href="../../">← 比較ページ</a><b>01　Unity</b><a href="../threejs/">Three.js に切替 ↗</a></nav>
+<div id="load"><b>01　/　一人暮らしの1K</b><progress max="1"></progress><span>部屋を読み込んでいます</span></div>
+<div id="hint" hidden>クリックして開始　·　WASD 移動　·　マウス 視点　·　1 洋室　2 玄関　3 窓際　·　Esc 解除</div>
+<script>
+const loadPanel=document.getElementById('load')
+function loaded(){loadPanel.hidden=true;document.getElementById('hint').hidden=false}
+function failed(error){loadPanel.querySelector('span').textContent='読み込みに失敗しました。PCのWebGL対応ブラウザで開いてください。';console.error(error)}
+document.addEventListener('pointerlockchange',()=>document.body.classList.toggle('locked',!!document.pointerLockElement))
+</script>
+<canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+<script src="Build/unity.loader.js" onerror="failed('Loader missing')"></script>
+<script>
+createUnityInstance(document.querySelector('canvas'),{
+  dataUrl:'Build/unity.data',frameworkUrl:'Build/unity.framework.js',codeUrl:'Build/unity.wasm',
+  streamingAssetsUrl:'StreamingAssets',companyName:'MapLab',productName:'Apartment 01',productVersion:'1.0'
+},p=>document.querySelector('progress').value=p).then(loaded).catch(failed)
+</script>
+</body>
+</html>

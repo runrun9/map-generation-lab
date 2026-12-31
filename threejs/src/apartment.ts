@@ -41,7 +41,7 @@ function grain(planks:boolean){
  const n=planks?16:4, w=1024/n
  for(let i=0;i<n;i++){
   for(let z=-Math.round(rnd()*620);z<2048;z+=720){
-   const v=190+rnd()*30
+   const v=planks?190+rnd()*30:201+rnd()*5
    c.fillStyle='rgb('+v+','+(v-30)+','+(v-65)+')'
    c.fillRect(i*w,z,w,720)
    for(let j=0;j<470;j++){
@@ -68,7 +68,9 @@ function cloth(color:string){
  const m=surface(color,1,0,weave);m.bumpMap=weave;m.bumpScale=.0015
  return m
 }
-const linen=cloth('#fff4df'),jade=cloth('#568584'),rust=cloth('#d57f4f'),ink='#27272a',steel=surface('#bfc4c5',.31,.48),brass=surface('#deb06b',.36,.4),ceramic=surface('#fffaf2',.26),paper='#f4eada', plaster=cloth('#fff8ed'),trim='#ece2d4'
+const linen=cloth('#fff4df'),jade=cloth('#568584'),rust=cloth('#d57f4f'),ink='#27272a',steel=surface('#bfc4c5',.31,.48),brass=surface('#deb06b',.36,.4),ceramic=surface('#fffaf2',.26),paper='#f4eada', plaster=surface('#e1d9ce',.95),trim='#ece2d4'
+plaster.bumpMap=weave
+plaster.bumpScale=.00025
 const solid:number[][]=[]
 function block(x:number,d:number,w:number,l:number){solid.push([x-w/2-.22,x+w/2+.22,d-l/2-.22,d+l/2+.22])}
 const parts:THREE.Mesh[]=[]
@@ -115,7 +117,7 @@ function light(x:number,d:number,y:number,color:string,power:number,range:number
  }
  return p
 }
-scene.add(new THREE.HemisphereLight(0xffeee0,0xffcfa8,.69))
+scene.add(new THREE.HemisphereLight(0xffeee0,0xe9c4aa,.53))
 const glow=luminous('#ffe4b7',4), warm=luminous('#ffc47d',2)
 function fixture(x:number,d:number,r:number,power:number,shadow:boolean){
  cyl(x,d,2.375,r,.05,trim)
@@ -150,14 +152,18 @@ box(0,3.61,2.052,1.045,.15,.05,oak)
 box(0,3.61,.005,1.04,.16,.01,oak)
 // Open sliding panel with reeded glass
 box(.98,3.69,1.01,1,.044,2.02,ash)
-for(let i=0;i<5;i++)box(.95,3.72,1.45,.53,.014,.116,'#aba49b',.006)
+for(let i=0;i<5;i++){
+ box(.969,3.72,1.298+.138*i,.53,.014,.116,'#aba49b',.006)
+ for(let j=0;j<30;j++)box(.717+j*.0174,3.729,1.298+.138*i,.007,.003,.111,'#c9bfb1')
+}
+box(.982,3.706,2.046,1.084,.083,.056,oak,.005)
 box(.57,3.72,1,.042,.015,.15,ink,.006)
 box(.57,3.729,1,.024,.006,.13,brass)
 function switches(x:number,d:number,y:number,side=false){
  box(x,d,y,side?.02:.078,side?.078:.02,.132,trim,.006)
  for(let i=0;i<2;i++)box(x+(side?.01:0),d+(side?0:.01),y-.029+i*.058,side?.012:.062,side?.062:.012,.046,ceramic,.004)
 }
-switches(-.64,3.676,1.22)
+switches(-1.625,4.027,1.22,true)
 switches(-.489,1.36,1.18,true)
 // Recessed closet
 box(-1.07,3.01,1.2,1.16,.09,2.4,plaster)
@@ -239,10 +245,12 @@ for(let i=0;i<3;i++)cyl(-1.5,.31+i*.142,1.739,.06,.122,paper)
 box(-1.078,2.19,.01,1.142,1.54,.023,'#d7d4cd')
 for(let i=0;i<11;i++)box(-1.078,1.45+i*.146,.022,1.142,.003,.002,'#bfbcb4')
 for(let i=0;i<8;i++)box(-1.62+i*.151,2.19,.022,.003,1.54,.002,'#bfbcb4')
-box(-1.317,2.188,.266,.653,1.491,.497,ceramic,.048,true)
-box(-1.319,2.192,.515,.534,1.341,.018,'#aaa59d',.009)
-box(-1.319,2.192,.522,.464,1.252,.015,'#d2d4cd',.007)
+box(-1.317,2.188,.084,.653,1.491,.132,ceramic,.022,true)
+cyl(-1.319,2.742,.152,.031,.006,steel)
+shade(-1.319,2.192,.154,.767,1.853,.37)
 for(const s of [-1,1]){
+ box(-1.317+s*.287,2.193,.295,.078,1.477,.455,ceramic,.02)
+ box(-1.317,2.193+s*.692,.295,.582,.09,.455,ceramic,.02)
  box(-1.317+s*.294,2.193,.526,.066,1.454,.064,ceramic,.027)
  box(-1.317,2.193+s*.7,.526,.612,.071,.064,ceramic,.026)
 }
@@ -282,13 +290,25 @@ for(const [y,h] of [[.264,.49],[.981,.897]]){
  box(.953,1.781,y,.081,.58,h,ceramic,.024)
  box(.91,1.784,y-h/2+.035,.012,.47,.038,'#8a8581',.005)
 }
-box(.905,1.63,1.163,.004,.153,.197,paper).rotation.x=.137
+const note=texture(256,320,c=>{
+ c.fillStyle='#fff5d6';c.fillRect(0,0,256,320)
+ c.fillStyle='#7d5349';c.font='bold 29px sans-serif';c.fillText('GROCERY',36,88)
+ c.font='25px cursive'
+ for(const [i,t] of ['Coffee','Milk','Bread','Soap'].entries()){
+ c.strokeStyle='#c4aaa0';c.strokeRect(32,112+i*46,20,20)
+ c.fillText(t,72,132+i*46)
+ }
+})
+sidePanel(.905,1.63,1.163,.153,.197,surface('#fff',.82,0,note),-1)
 rod(.895,1.638,1.236,.91,1.638,1.236,.021,'#d98549')
 box(1.242,1.781,1.59,.394,.509,.291,trim,.018)
 box(1.033,1.744,1.59,.031,.391,.236,ink,.007)
 for(const y of [1.534,1.648])rod(1.009,1.979,y,1.043,1.979,y,.032,steel)
-box(1.321,2.826,.435,.633,1.46,.812,ash,.005,true)
-box(1.297,2.827,.863,.684,1.477,.057,steel,.009)
+box(1.321,2.826,.33,.633,1.46,.602,ash,.005,true)
+box(1.297,2.162,.863,.684,.147,.057,steel,.005)
+box(1.297,3.15,.863,.684,.831,.057,steel,.005)
+box(1.001,2.485,.863,.092,.503,.057,steel,.005)
+box(1.536,2.485,.863,.206,.503,.057,steel,.005)
 for(let i=0;i<4;i++){
  const d=2.282+i*.364
  box(.998,d,.444,.029,.353,.756,ash,.004)
@@ -300,12 +320,26 @@ box(1.433,2.82,2.109,.413,1.465,.578,trim,.005)
 for(let i=0;i<4;i++)box(1.223,2.28+i*.364,2.114,.028,.358,.561,ash,.006)
 box(1.358,2.475,1.801,.1,.471,.022,glow)
 light(1.24,2.51,1.563,'#fff2d9',.53,1.7)
-box(1.248,2.505,.896,.429,.567,.013,'#5d6465',.006)
-box(1.248,2.505,.901,.368,.512,.008,'#92989b',.004)
-cyl(1.301,2.496,.909,.057,.009,'#57585a')
+for(const i of [-1,1]){
+ box(1.24+i*.199,2.485,.8,.016,.533,.176,steel,.007)
+ box(1.24,2.485+i*.255,.8,.401,.016,.176,steel,.007)
+}
+box(1.24,2.485,.713,.428,.539,.016,steel,.007)
+cyl(1.285,2.496,.724,.052,.009,'#57585a')
+cyl(1.285,2.496,.73,.036,.006,steel)
+shade(1.24,2.485,.723,.55,.61,.35)
 cyl(1.535,2.536,1.044,.022,.297,steel)
 rod(1.535,2.536,1.18,1.326,2.536,1.18,.017,steel)
 cyl(1.326,2.536,1.151,.022,.061,steel)
+box(.944,2.646,.601,.021,.154,.308,jade,.009)
+for(const y of [.471,.482,.502])box(.932,2.646,y,.004,.153,.005,linen)
+box(.742,3.54,1.385,.195,.056,.246,trim,.011)
+box(.742,3.506,1.424,.159,.019,.111,ink,.004)
+box(.742,3.495,1.424,.138,.008,.089,'#38424a')
+for(let i=0;i<3;i++)box(.689+i*.052,3.506,1.324,.04,.015,.021,i===2?'#93aea1':ceramic,.006)
+shade(1.001,2.837,.004,.647,2.221,.81)
+shade(.976,1.806,.004,.454,.941,.72)
+for(const x of [-1.325,-.76,.748,1.256])shade(x,3.713,.004,1.477,.474,.68)
 box(1.306,3.203,.903,.532,.537,.021,ink,.009)
 cyl(1.3,3.206,.915,.178,.007,'#444347')
 cyl(1.3,3.206,.963,.137,.094,'#865749',.117)
@@ -375,15 +409,17 @@ function cover(x:number,d:number,y:number,w:number,l:number,drop:number,m:Mat,ph
  const obj=mesh(g,m,x,d,y)
  obj.material.side=THREE.DoubleSide
  soften(obj,(u,v)=>{
- const edge=Math.max(0,u-.886+w/2),foot=Math.max(0,-v-l/2+.128)
- const a=sin(10*v+12*u+phase), b=sin(29*u+5*v+2*sin(v*8)+phase)
- const wrinkle=.009*a+.006*b+.004*sin(u*54+v*16+a)+.009*sin(18*v+5*u+b*.6)
- const h=wrinkle+.031*cos(3*u)-Math.pow(edge/(w-.886),1.85)*drop-.092*(foot/.128)**1.8
- return [u-edge*.65+edge*.098*sin(v*26+phase),v+.024*sin(u*9+phase)+.008*b+foot*.38,h]
+ const t=Math.max(0,(u+x+.678)/(x+w/2+.678))
+ const foot=phase===1?Math.max(0,(-v-l/2+.138)/.138):0
+ const X=t>0?-.678-x+(.128+.019*(phase-1))*(1-(1-t)**3)+t*(.014*sin(26*(d+v))+.006*sin(54*(d+v))):u
+ const a=sin(10*(d+v)+12*X), b=sin(29*X+5*(d+v)+2*sin((d+v)*8))
+ const wrinkle=.009*a+.006*b+.004*sin(X*54+v*16+a)+.009*sin(18*(d+v)+5*X+b*.6)
+ const h=wrinkle+.031*cos(3*X)-t**1.78*drop-.096*foot**2.6
+ return [X,v+.017*sin(X*9+phase)+.008*b-.032*foot,h]
  })
 }
 cover(-1.002,6.067,.541,1.22,1.528,.305,jade,1)
-cover(-1.002,5.71,.577,1.247,.429,.323,cloth('#c99559'),2)
+cover(-1.002,5.71,.577,1.247,.429,.358,cloth('#c99559'),2)
 pillow(-1.067,6.803,.552,.954,.203,.099,jade,.047,.025)
 shade(-1.303,4.987,.002,.926,.954)
 legs(-1.31,4.982,.22,.397,.392,walnut)
@@ -436,9 +472,9 @@ for(let i=0;i<2;i++){
  box(-1.599,d,1.423,.007,.55,.675,paper)
  sidePanel(-1.593,d,1.425,.463,.553,surface('#ffffff',.85,0,printArt(i)))
 }
-box(.94,3.746,1.503,.437,.037,.55,walnut)
-box(.94,3.767,1.503,.405,.006,.513,paper)
-mesh(new THREE.PlaneGeometry(.341,.432),surface('#ffffff',.88,0,printArt(2)),.94,3.772,1.503).rotation.y=pi
+box(1.622,4.705,1.666,.037,.437,.55,walnut)
+box(1.601,4.705,1.666,.006,.405,.513,paper)
+sidePanel(1.596,4.705,1.666,.341,.432,surface('#ffffff',.88,0,printArt(2)),-1)
 // Resident's acoustic guitar
 const gx=-1.437,gd=4.358
 shade(gx,gd,.003,.542,.694)
@@ -651,7 +687,8 @@ for(let row=0;row<3;row++){
  for(let i=-6;i<=6;i++){
  const x=i*(row*3+8.5)+rnd()*6-2,d=24+row*18+rnd()*7
  const w=6+row*3+rnd()*4,l=6+rnd()*4
- const top=-2+rnd()*4.64+row*(2+rnd()*7)
+ const raw=-2+rnd()*4.64+row*(2+rnd()*7)
+ const top=Math.abs(x)<7+row*3?[-2.6,.36,3.9][row]+raw*.079:raw
  const h=top+13+row*6
  const b=box(x,d,top-h/2,w,l,h,cityTextures[Math.floor(rnd()*9)])
  b.rotation.y=.39*rnd()-.195
@@ -749,5 +786,8 @@ function draw(now:number){
 }
 teleport(1)
 resize()
+// Populate the static shadow atlas before presenting the first view.
+camera.rotation.set(pitch,yaw,0,'YXZ')
+renderer.render(scene,camera)
 draw(performance.now())
 console.log('Apartment ready');

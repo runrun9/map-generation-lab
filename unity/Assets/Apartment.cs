@@ -190,7 +190,7 @@ public class Apartment : MonoBehaviour
             float start=.748f;
             for(int i=0;start<7.649f;i++){
                 float d=Min(7.65f-start,i==0?.43f+.45f*(k%3):1.47f);
-                B(-1.575f+.15f*k,-.0065f,start+d/2,.1487f,.013f,d-.001f,boards[Rng.Range(0,8)],1);
+                B(-1.575f+.15f*k,-.0065f,start+d/2,.15f,.013f,d-.0001f,boards[Rng.Range(0,8)],1);
                 start+=d;
             }
         }
@@ -279,13 +279,17 @@ public class Apartment : MonoBehaviour
         B(1.071f,1.409f,1.524f,.016f,.242f,.369f,dark,4);
         B(1.061f,1.412f,1.546f,.007f,.162f,.262f,iron,4);
         for(int i=0;i<2;i++)Rod(P(1.04f,1.35f+i*.103f,1.303f),P(1.078f,1.35f+i*.103f,1.303f),.032f,chrome,4);
-        B(1.347f,.421f,2.732f,.567f,.84f,1.67f,nut,2,2);
+        B(1.347f,.334f,2.732f,.567f,.668f,1.67f,nut,2,2);
+        B(1.593f,.757f,2.732f,.074f,.179f,1.67f,nut,2);
         for(int i=0;i<4;i++){
             float z=2.109f+i*.415f;
             B(1.044f,.441f,z,.038f,.731f,.408f,oak,1);
             B(1.014f,.745f,z,.036f,.019f,.18f,chrome,4);
         }
-        B(1.327f,.848f,2.732f,.634f,.046f,1.7f,chrome,4,1);
+        B(1.327f,.848f,1.956f,.634f,.046f,.148f,chrome,4);
+        B(1.327f,.848f,3.095f,.634f,.046f,.974f,chrome,4);
+        B(1.049f,.848f,2.319f,.078f,.046f,.578f,chrome,4);
+        B(1.568f,.848f,2.319f,.152f,.046f,.578f,chrome,4);
         B(1.629f,1.274f,2.732f,.033f,.84f,1.7f,0xadaba6);
         for(int i=0;i<11;i++)for(int j=0;j<5;j++)
             B(1.607f,.962f+j*.164f,1.962f+i*.154f,.017f,.161f,.151f,tile,4);
@@ -297,10 +301,14 @@ public class Apartment : MonoBehaviour
         B(1.322f,1.671f,2.52f,.097f,.044f,.821f,glow,5);
         B(1.348f,2.07f,3.318f,.588f,.64f,.535f,iron,4);
         B(1.311f,1.751f,3.318f,.662f,.118f,.558f,dark,4);
-        B(1.29f,.876f,2.319f,.442f,.014f,.578f,iron,4);
-        B(1.29f,.885f,2.319f,.383f,.006f,.521f,0x787e7c,4);
-        C(1.3f,.89f,2.31f,.062f,.005f,dark);
-        C(1.3f,.896f,2.31f,.047f,.006f,chrome,4);
+        B(1.29f,.691f,2.319f,.414f,.016f,.581f,0x929d9e,4);
+        for(int s=-1;s<=1;s+=2){
+            B(1.29f+s*.201f,.785f,2.319f,.018f,.18f,.578f,chrome,4,1);
+            B(1.29f,.785f,2.319f+s*.282f,.418f,.18f,.018f,chrome,4,1);
+        }
+        C(1.3f,.704f,2.31f,.062f,.009f,dark);
+        C(1.3f,.711f,2.31f,.047f,.006f,chrome,4);
+        for(int j=0;j<7;j++)C(1.3f+.034f*Cos(j*.898f),.715f,2.31f+.034f*Sin(j*.898f),.0045f,.002f,dark);
         Rod(P(1.553f,.87f,2.33f),P(1.553f,1.155f,2.33f),.022f,chrome,4);
         Rod(P(1.553f,1.14f,2.33f),P(1.322f,1.14f,2.33f),.016f,chrome,4);
         C(1.322f,1.112f,2.33f,.024f,.066f,chrome,4);
@@ -330,8 +338,9 @@ public class Apartment : MonoBehaviour
                 B(-.407f,1.01f,z+s*(i==0?.4f:.426f),.124f,2.02f,.049f,trim,1);
             B(-.407f,2.014f,z,.12f,.048f,.883f,trim,2);
             B(-.407f,.013f,z,.12f,.026f,.855f,trim,2);
-            B(-.356f,1.22f,z+.526f,.02f,.139f,.074f,white);
-            B(-.341f,1.22f,z+.526f,.014f,.086f,.056f,tile);
+            float switchZ=i==0?.323f:3.176f;
+            B(-.356f,1.22f,switchZ,.02f,.139f,.074f,white);
+            B(-.341f,1.22f,switchZ,.014f,.086f,.056f,tile);
         }
         B(-.351f,1,1.747f,.026f,1.98f,.856f,oak,1,1);
         B(-.336f,.997f,1.399f,.01f,.132f,.051f,iron);
@@ -363,12 +372,15 @@ public class Apartment : MonoBehaviour
         B(-.924f,.755f,1.369f,.172f,.021f,.135f,chrome,4);
         B(-.924f,.651f,1.292f,.115f,.14f,.003f,white);
         // Unit bath
-        B(-1.051f,.279f,1.876f,1.193f,.533f,.685f,white,4,2);
-        B(-1.048f,.552f,1.876f,1.066f,.017f,.571f,0x8fa5a6,4);
-        for(int i=0;i<5;i++) {
-            float s=i*.038f;
-            B(-1.048f,.558f+i*.009f,1.876f,1.048f-s,.013f,.547f-s,0x9cb5b7+i*0x050505,4);
+        B(-1.051f,.066f,1.876f,1.193f,.128f,.685f,0xd4dfdf,4,2);
+        for(int s=-1;s<=1;s+=2){
+            B(-1.051f,.31f,1.876f+s*.306f,1.192f,.485f,.072f,white,4,1);
+            B(-1.051f+s*.552f,.31f,1.876f,.089f,.485f,.546f,white,4,1);
+            B(-1.051f,.55f,1.876f+s*.306f,1.199f,.021f,.089f,tile,4);
+            B(-1.051f+s*.552f,.55f,1.876f,.097f,.021f,.524f,tile,4);
         }
+        C(-1.425f,.134f,1.892f,.043f,.008f,chrome,4);
+        C(-1.425f,.139f,1.892f,.032f,.004f,iron);
         B(-1.631f,1.27f,2.561f,.026f,2.25f,2.071f,0x94aca8,4);
         for(int i=0;i<5;i++)B(-1.615f,1.27f,1.653f+i*.445f,.006f,2.25f,.006f,0x768e88);
         B(-1.593f,1.408f,2.721f,.041f,.917f,.535f,chrome,4);
@@ -456,13 +468,13 @@ public class Apartment : MonoBehaviour
         Block(1.121f,.36f,6.489f,.951f,.151f,1.959f,false);
         Soft(1.126f,.593f,7.193f,.772f,.196f,.47f,white,3,.51f,-13,.008f);
         Soft(1.397f,.675f,7.084f,.376f,.39f,.189f,clay,3,.38f,17,.007f);
-        Soft(1.086f,.535f,6.245f,1.049f,.211f,1.554f,0xeee5ce,3,.31f,0,.019f);
+        Soft(1.086f,.526f,6.245f,1.049f,.211f,1.554f,0xeee5ce,3,.31f,0,.009f);
         Soft(1.096f,.644f,6.862f,1.037f,.118f,.277f,0xd2c7af,3,.41f,-6,.013f);
         // Rippling folded throw with a pair of woven stripes
         for(int j=0;j<=30;j++)for(int k=0;k<=52;k++){
             float u=k/52f,v=j/30f,t=u*1.276f;
-            float x=.556f+Max(t-.23f,0)+.007f*Sin(24*v+u*14);
-            float y=.665f-Max(.23f-t,0)*1.22f+.011f*Sin(t*22+v*4)+.014f*Sin(t*9-v*6);
+            float x=.54f+Max(t-.23f,0)+.007f*Sin(24*v+u*14);
+            float y=.676f-Max(.23f-t,0)*1.22f+.011f*Sin(t*22+v*4)+.009f*Sin(t*9-v*6);
             float z=5.609f+v*.487f+.024f*Sin(u*8);
             V n=P(-Clamp01((.279f-t)*17),Clamp01((t-.167f)*16),.205f*Cos(v*6-u*9)).normalized;
             int i=points.Count;
@@ -503,7 +515,7 @@ public class Apartment : MonoBehaviour
         float tx=-.575f,tz=5.329f;
         C(tx,.358f,tz,.348f,.045f,oak,1);
         C(tx,.379f,tz,.339f,.011f,ash,1);
-        Block(tx,.329f,tz,.588f,.104f,.594f);
+        Block(tx,.329f,tz,.69f,.104f,.69f);
         for(int j=0;j<3;j++){
             V d=P(Cos(j*2*PI/3),0,Sin(j*2*PI/3));
             Tube(P(tx,.016f,tz)+d*.279f,P(tx,.337f,tz)+d*.187f,.019f,.029f,nut,1);
@@ -702,7 +714,9 @@ public class Apartment : MonoBehaviour
         Face(P(0,-13,32),X*108,Z*56,0x101627,5);
         for(int row=0;row<3;row++){
             for(float x=-51;x<52;){
-                float w=Rand(3.9f,8.3f),z=Rand(15,19)+row*12f,y=Rand(-3,6)+row*3.6f;
+                float w=Rand(3.9f,8.3f),z=Rand(18,23)+row*12f,y=Rand(-4,3.2f)+row*2.8f;
+                if(row==0 && x<4 && x+w>-3)y=Min(y,.65f);
+                if(row==1 && x<3 && x+w>-3)y=Min(y,3.4f);
                 int baseColor=row==0?0x111728:row==1?0x192341:0x283254;
                 int c=baseColor+Rng.Range(0,8)*0x010101;
                 Face(P(x+w/2,(y-13)/2,z),X*w,Y*(y+13),c,5);
@@ -716,8 +730,9 @@ public class Apartment : MonoBehaviour
                 for(float yy=y-1.46f;yy>-12;yy-=2.59f){
                     for(float xx=x+.706f;xx<x+w-.52f;xx+=1.403f){
                         int tone=Rng.value<.23f?0xf0b66e:Rng.value<.4f?0x92b7e4:0xffde99;
-                        if(Rng.value>.46f)tone=c+0x0c1021;
-                        Face(P(xx,yy,z-.024f),X*.843f,Y*1.05f,tone,5);
+                        bool lit=Rng.value<.46f;
+                        if(!lit)tone=c+0x080b16;
+                        Face(P(xx,yy,z-.024f),X*.843f,Y*1.05f,tone,lit?9:5);
                         Face(P(xx,yy,z-.029f),X*.059f,Y*1.066f,c,5);
                     }
                     if(row==0)Face(P(x+w/2,yy-.831f,z-.101f),X*w,Y*.156f,c+0x111521,5);
