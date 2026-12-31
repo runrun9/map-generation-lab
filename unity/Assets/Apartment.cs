@@ -15,6 +15,7 @@ public class Apartment : MonoBehaviour
     readonly List<Bounds> solids=new List<Bounds>(), shadows=new List<Bounds>();
     Camera cam;
     V pos;
+    const float MouseSensitivity = 1.64f;
     float yaw,pitch;
     static V P(float x,float y,float z)=>new V(x,y,z);
     static Color32 Col(int c)=>new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);
@@ -148,8 +149,8 @@ public class Apartment : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.Escape))Cursor.lockState=CursorLockMode.None;
         if(Input.GetMouseButtonDown(0))Cursor.lockState=CursorLockMode.Locked;
         if(Cursor.lockState==CursorLockMode.Locked){
-            yaw+=Input.GetAxisRaw("Mouse X")*2.05f;
-            pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2.05f,-86,86);
+            yaw+=Input.GetAxisRaw("Mouse X")*MouseSensitivity;
+            pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*MouseSensitivity,-86,86);
         }
         if(Input.GetKeyDown(KeyCode.Alpha1)||Input.GetKeyDown(KeyCode.R))ResetView(1);
         if(Input.GetKeyDown(KeyCode.Alpha2))ResetView(2);
