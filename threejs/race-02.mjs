@@ -37,7 +37,7 @@ for(const id of engine==='both'?['unity','threejs']:[engine]){
     const wanted=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,zTarget]
     const err=wanted.map((n,i)=>n-predicted[i])
     const next=new Set()
-    for(const [i,neg,positive] of [[0,'a','d'],[1,'Shift','Space'],[2,'s','w']]){
+    for(const [i,neg,positive] of [[0,'a','d'],[1,'Control','Space'],[2,'s','w']]){
       if(Math.abs(err[i])>(i===2?.34:.13))next.add(err[i]>0?positive:neg)
     }
     for(const k of pressed)if(!next.has(k))await page.keyboard.up(k)

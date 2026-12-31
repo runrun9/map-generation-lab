@@ -919,7 +919,7 @@ public class Warehouse : MonoBehaviour
         if(locked&&wasLocked){
             yaw=Repeat(yaw+Input.GetAxisRaw("Mouse X")*1.2f,360);
             pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*1.2f,-89,89);
-            Vector3 input=V(Key(KeyCode.D)-Key(KeyCode.A),Key(KeyCode.Space)-Max(Key(KeyCode.LeftShift),Key(KeyCode.RightShift)),Key(KeyCode.W)-Key(KeyCode.S));
+            Vector3 input=V(Key(KeyCode.D)-Key(KeyCode.A),Key(KeyCode.Space)-Max(Key(KeyCode.LeftControl),Key(KeyCode.RightControl)),Key(KeyCode.W)-Key(KeyCode.S));
             if(input.sqrMagnitude>0&&view==1&&passed<6)running=true;
             Vector3 wish=(Quaternion.Euler(0,yaw,0)*input.normalized)*(Input.GetKey(KeyCode.E)?10:6);
             float duration=Min(Time.unscaledDeltaTime,.333333f);

@@ -18,7 +18,7 @@ Unity 6000.6.0f1 と TypeScript + Three.js で、同じ指示から生成した�
 
 [比較ページ](https://runrun9.github.io/map-generation-lab/#02) ・ [Unity版](https://runrun9.github.io/map-generation-lab/02/unity/) ・ [Three.js版](https://runrun9.github.io/map-generation-lab/02/threejs/) ・ [共通プロンプト](experiments/02/) ・ [制作記録](results/02/)
 
-PCのブラウザで倉庫を開き、画面をクリック。水色のリングを順番に6つ通過する。WASDで水平移動、マウスで視点操作、Spaceで上昇、Shiftで下降、Eで加速。最初の移動で計測開始、Escで一時停止、再クリックで再開。1またはRでリセット。2と3は下見用。方向と高低差の案内、右上のコース図は両エンジン共通。
+PCのブラウザで倉庫を開き、画面をクリック。水色のリングを順番に6つ通過する。WASDで水平移動、マウスで視点操作、Spaceで上昇、Ctrlで下降、Eで加速。最初の移動で計測開始、Escで一時停止、再クリックで再開。1またはRでリセット。2と3は下見用。方向と高低差の案内、右上のコース図は両エンジン共通。
 
 ### 実験02の再ビルド
 

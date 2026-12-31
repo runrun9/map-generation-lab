@@ -706,7 +706,11 @@ document.addEventListener('pointerlockchange',()=>{
 })
 addEventListener('blur',()=>{keys.clear();if(locked)document.exitPointerLock()})
 addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.altKey||e.metaKey)return
+  if(e.ctrlKey){
+    if(!locked||!['ControlLeft','ControlRight','KeyW','KeyA','KeyS','KeyD','KeyE','Space'].includes(e.code))return
+    e.preventDefault()
+  }
   if(e.repeat)return
   if(e.code==='KeyR'||e.code==='Digit1')reset(1)
   else if(e.code==='Digit2')reset(2)
@@ -725,7 +729,7 @@ addEventListener('mousemove',e=>{
 const key=(code:string)=>Number(keys.has(code))
 function simulate(){
   const f=key('KeyW')-key('KeyS'),r=key('KeyD')-key('KeyA')
-  const u=key('Space')-Math.max(key('ShiftLeft'),key('ShiftRight'))
+  const u=key('Space')-Math.max(key('ControlLeft'),key('ControlRight'))
   const c=Math.cos(yaw),s=Math.sin(yaw)
   desired.set(c*r+s*f,u,c*f-s*r)
   const moving=desired.lengthSq()>0

@@ -41,8 +41,9 @@ root.innerHTML=`
 <div id="intro" class="glass tip menu" hidden>
 <h2 id="prompt">画面をクリックして飛行開始</h2>
 <p>水色のリングを順番に6つ通過。最初の移動で計測開始。</p>
-<p><kbd>WASD</kbd> 移動　マウス 視点　<kbd>Space</kbd> 上昇　<kbd>Shift</kbd> 下降　<kbd>E</kbd> 加速</p>
+<p><kbd>WASD</kbd> 移動　マウス 視点　<kbd>Space</kbd> 上昇　<kbd>Ctrl</kbd> 下降　<kbd>E</kbd> 加速</p>
 <p><kbd>R</kbd> 再挑戦　<kbd>2</kbd> 高所　<kbd>3</kbd> 奥側　<kbd>Esc</kbd> 一時停止</p>
+<p>前進しながら下降するときはWを先に押してください。Ctrlを先に押すとタブが閉じる場合があります。</p>
 </div>
 <div class="inflight">
 <div class="hit"></div><div class="cross"></div>
