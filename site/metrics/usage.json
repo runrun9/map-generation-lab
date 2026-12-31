@@ -1,0 +1,30 @@
+{
+  "01": {
+    "unity": {
+      "input": 1072969,
+      "cached": 1033139,
+      "output": 25104,
+      "total": 1098073
+    },
+    "threejs": {
+      "input": 665134,
+      "cached": 638273,
+      "output": 18465,
+      "total": 683599
+    }
+  },
+  "02": {
+    "unity": {
+      "input": 1479307,
+      "cached": 1399676,
+      "output": 27845,
+      "total": 1507152
+    },
+    "threejs": {
+      "input": 673343,
+      "cached": 638293,
+      "output": 18314,
+      "total": 691657
+    }
+  }
+}

@@ -26,7 +26,9 @@
 - [Three.jsの初稿](https://github.com/runrun9/map-generation-lab/tree/fd7b487/threejs/src/warehouse.ts) では、接地影、床の反射、標識の見切れや照明の白飛び、フォークリフトの車輪の当たり判定を見直した。
 - 両版で6つのリングを順番に通り、接触なしで完走できることを確認した。飛行タイムは実装間の優劣の判定には使用していない。
 
-## 採点用の空欄
+[実測値とトークン使用量の比較](https://runrun9.github.io/map-generation-lab/#02-metrics)
+
+## 手動採点用の空欄
 
 | 評価項目 | 配点 | Unity | Three.js |
 |---|---:|---|---|

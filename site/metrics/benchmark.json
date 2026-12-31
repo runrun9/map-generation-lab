@@ -1,0 +1,97 @@
+{
+  "chrome": "159",
+  "maps": {
+    "01/unity": [
+      {
+        "ms": 2814,
+        "bytes": 16902113,
+        "calls": 2,
+        "triangles": 331918,
+        "fps": 2.9
+      },
+      {
+        "ms": 2703,
+        "bytes": 16902113,
+        "calls": 2,
+        "triangles": 331918,
+        "fps": 2.5
+      },
+      {
+        "ms": 2673,
+        "bytes": 16902113,
+        "calls": 2,
+        "triangles": 331918,
+        "fps": 2.6
+      }
+    ],
+    "01/threejs": [
+      {
+        "ms": 10948,
+        "bytes": 594053,
+        "calls": 190,
+        "triangles": 385274,
+        "fps": 1.7
+      },
+      {
+        "ms": 11371,
+        "bytes": 594053,
+        "calls": 190,
+        "triangles": 385274,
+        "fps": 1.6
+      },
+      {
+        "ms": 11336,
+        "bytes": 594053,
+        "calls": 190,
+        "triangles": 385274,
+        "fps": 1.6
+      }
+    ],
+    "02/unity": [
+      {
+        "ms": 2581,
+        "bytes": 17140796,
+        "calls": 14,
+        "triangles": 108706,
+        "fps": 7.7
+      },
+      {
+        "ms": 2601,
+        "bytes": 17140796,
+        "calls": 14,
+        "triangles": 108706,
+        "fps": 7.2
+      },
+      {
+        "ms": 2628,
+        "bytes": 17140796,
+        "calls": 14,
+        "triangles": 108706,
+        "fps": 7
+      }
+    ],
+    "02/threejs": [
+      {
+        "ms": 3327,
+        "bytes": 576189,
+        "calls": 66,
+        "triangles": 87820,
+        "fps": 2.7
+      },
+      {
+        "ms": 3244,
+        "bytes": 576189,
+        "calls": 66,
+        "triangles": 87820,
+        "fps": 2.6
+      },
+      {
+        "ms": 3328,
+        "bytes": 576189,
+        "calls": 66,
+        "triangles": 87820,
+        "fps": 2.5
+      }
+    ]
+  }
+}
